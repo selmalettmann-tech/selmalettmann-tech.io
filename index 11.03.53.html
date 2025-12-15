@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yuka : Analyse d'une Application de Notation Alimentaire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #fff5f0 0%, #ffe6e0 100%);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF6F00 0%, #E53935 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .nav-tabs {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1.2rem 2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: #FF6F00;
+            background: rgba(255, 111, 0, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #FF6F00;
+            border-bottom-color: #FF6F00;
+            background: rgba(255, 111, 0, 0.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .home-section {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .home-hero {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 3rem;
+        }
+
+        .home-hero img {
+            max-width: 400px;
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .intro-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #555;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .content-card h2 {
+            color: #FF6F00;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            border-left: 5px solid #FF6F00;
+            padding-left: 1rem;
+        }
+
+        .content-card h3 {
+            color: #E53935;
+            margin: 2rem 0 1rem;
+            font-size: 1.5rem;
+        }
+
+        .content-card h4 {
+            color: #FF6F00;
+            margin: 1.5rem 0 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .content-card p {
+            margin-bottom: 1rem;
+            text-align: justify;
+            color: #444;
+            line-height: 1.8;
+        }
+
+        .content-card ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .content-card li {
+            margin-bottom: 0.5rem;
+            color: #444;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-box {
+            background: linear-gradient(135deg, #fff 0%, #fff5f0 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 5px solid #FF6F00;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-box:hover {
+            transform: scale(1.05);
+        }
+
+        .feature-box h3 {
+            color: #FF6F00;
+            margin-bottom: 1rem;
+        }
+
+        .image-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fff5f0 0%, #ffe6e0 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #FF6F00;
+            margin: 1.5rem 0;
+        }
+
+        .interview-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 5px solid #4CAF50;
+        }
+
+        .interview-question {
+            font-weight: 600;
+            color: #FF6F00;
+            margin-bottom: 0.5rem;
+        }
+
+        .interview-answer {
+            color: #555;
+            margin-bottom: 1rem;
+            padding-left: 1rem;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 0.5rem;
+        }
+
+        .score-excellent {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .score-good {
+            background: #8BC34A;
+            color: white;
+        }
+
+        .score-poor {
+            background: #FF9800;
+            color: white;
+        }
+
+        .score-bad {
+            background: #E53935;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .tab-btn {
+                padding: 1rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .container {
+                padding: 2rem 1rem;
+            }
+
+            .content-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🥕 Yuka : Analyse d'une Application de Notation Alimentaire</h1>
+        </div>
+    </div>
+
+    <nav class="nav-tabs">
+        <div class="nav-container">
+            <button class="tab-btn active" onclick="showTab('home')">🏠 Accueil</button>
+            <button class="tab-btn" onclick="showTab('histoire')">📖 Histoire de Yuka</button>
+            <button class="tab-btn" onclick="showTab('donnees')">📊 Origine des Données</button>
+            <button class="tab-btn" onclick="showTab('impact')">💡 Impact des Scores</button>
+            <button class="tab-btn" onclick="showTab('entretiens')">🎤 Entretiens</button>
+            <button class="tab-btn" onclick="showTab('apropos')">👥 À propos de nous</button>
+            <button class="tab-btn" onclick="showTab('biblio')">📚 Bibliographie</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- ACCUEIL -->
+        <div id="home" class="tab-content active">
+            <div class="home-section">
+                <div class="home-hero">
+                    <h2 style="color: #FF6F00; font-size: 2.5rem; margin-bottom: 1.5rem;">Bienvenue sur notre site de recherche</h2>
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=500&fit=crop" alt="Smartphone scannant un produit alimentaire">
+                    </div>
+                    <p class="intro-text">
+                        <strong>La société se digitalise</strong>, y compris dans les domaines de la santé et de la consommation. La numérisation vise à faciliter la compréhension des consommateurs face aux produits qu'ils utilisent.
+                    </p>
+                    <p class="intro-text">
+                        L'application mobile <strong>Yuka</strong> permet d'analyser rapidement les ingrédients des produits alimentaires et cosmétiques. Elle propose un système de notation simple pour évaluer la composition globale des produits. L'originalité et la simplicité de Yuka expliquent sa rapide adoption et son expansion.
+                    </p>
+                    <p class="intro-text">
+                        Ce travail analyse Yuka à la fois comme <strong>un outil pratique, un dispositif social, et un outil quantitatif et normatif</strong>. La question centrale de l'analyse est : <em>Quelle légitimité et quelle influence Yuka exerce-t-elle sur les consommateurs ?</em>
+                    </p>
+                    <p class="intro-text">
+                        Pour y répondre, l'étude porte sur l'histoire et l'émergence de Yuka, la construction des données et des indicateurs, ainsi que l'impact des scores sur les utilisateurs.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-box">
+                        <h3>📖 Histoire</h3>
+                        <p>Découvrez l'origine de Yuka, née en 2017 dans un contexte de défiance alimentaire et de digitalisation de la santé.</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3>📊 Données</h3>
+                        <p>Comprenez comment Yuka construit ses scores à partir de données hybrides, entre participation citoyenne et bases industrielles.</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3>💡 Impact</h3>
+                        <p>Analysez l'influence des notations sur les comportements de consommation et leur dimension normative.</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3>🎤 Témoignages</h3>
+                        <p>Explorez trois entretiens détaillés révélant les expériences réelles d'utilisateurs de l'application.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTOIRE DE YUKA -->
+        <div id="histoire" class="tab-content">
+            <div class="content-card">
+                <h2>Histoire de Yuka</h2>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #FFE0B2 0%, #FFCCBC 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🛒🥗🍎</div>
+                        <div style="color: #E53935; font-size: 1.3rem; font-weight: 600;">Scandales alimentaires • Défiance des consommateurs • Besoin de transparence</div>
+                    </div>
+                </div>
+
+                <h3>1. Contexte d'émergence : défiance alimentaire et digitalisation de la santé</h3>
+                <p>L'application Yuka apparaît en 2017 dans un climat marqué par une crise de confiance envers l'industrie agroalimentaire. Les années 2010 ont été ponctuées de scandales sanitaires (lasagnes à la viande de cheval en 2013, œufs contaminés au fipronil en 2017), révélant les failles des systèmes de traçabilité et des contrôles réglementaires. Ces événements ont nourri une demande sociale pour plus de transparence et une consommation éclairée.</p>
+
+                <p>Parallèlement, la digitalisation du bien-être connaît un essor considérable. Les smartphones deviennent des outils de suivi de santé, avec des applications de fitness, de méditation et de nutrition. En France, cette tendance s'inscrit dans un mouvement plus large de consommation responsable : selon le baromètre de l'Agence de l'environnement et de la maîtrise de l'énergie (ADEME), 76 % des Français déclarent vouloir changer leurs habitudes pour préserver leur santé et l'environnement, et 78 % disent agir en faveur d'une consommation durable (2023). Cette convergence entre préoccupations sanitaires et transition écologique crée un terreau favorable à des dispositifs comme Yuka.</p>
+
+                <div class="highlight">
+                    <p><strong>Point clé :</strong> La mise en place du Nutri-Score en 2017, indicateur nutritionnel officiel géré par le ministère de la Santé, illustre la volonté publique de simplifier l'information nutritionnelle. Mais ce label reste perçu comme institutionnel et parfois opaque, ce qui ouvre la voie à des solutions perçues comme indépendantes et citoyennes, telles que Yuka.</p>
+                </div>
+
+                <h3>2. La fondation de Yuka : motivations et vision des fondateurs</h3>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">💡🚀👥</div>
+                        <div style="color: #2E7D32; font-size: 1.3rem; font-weight: 600;">2016 : Un hackathon à la Gaîté Lyrique • Une carotte connectée • Une révolution citoyenne</div>
+                    </div>
+                </div>
+
+                <p>L'idée de Yuka naît en 2016 lors d'un hackathon à la Gaîté Lyrique, où Benoît Martin, soucieux de la qualité des produits destinés à ses enfants, imagine un outil pour décrypter les étiquettes alimentaires. Un hackathon est un événement collaboratif, généralement organisé sur une période courte (24 à 72 heures), où des participants (souvent des développeurs, designers, entrepreneurs et étudiants) se réunissent pour concevoir rapidement un prototype ou une solution innovante autour d'un thème donné.</p>
+
+                <p>Avec son frère François et leur amie Julie Chapon, Benoît Martin conçoit un prototype sous forme d'un objet connecté en forme de carotte, à aimanter sur le frigo et permettant de scanner les produits du panier au retour des courses. Ils abandonnent ensuite l'idée de cet objet connecté pour se focaliser sur une application mobile qu'ils lanceront l'année suivante.</p>
+
+                <div class="highlight">
+                    <p><strong>Motivations des fondateurs :</strong> Redonner du pouvoir aux consommateurs et « répondre à un vrai besoin » de transparence. Julie Chapon, ancienne consultante, explique avoir quitté son emploi pour « travailler sur un projet qui change les pratiques » et contribuer à une consommation plus responsable.</p>
+                </div>
+
+                <p>L'équipe revendique une <strong>indépendance totale</strong> : pas de publicité, pas de vente de données, refus des partenariats avec les marques évaluées. Ce modèle économique, fondé sur une version premium à un prix libre oscillant entre 10 et 20 € par an, garantit la crédibilité de l'application.</p>
+
+                <p>Cette posture militante s'est renforcée avec le temps. En 2019, Yuka s'associe à Foodwatch et à la Ligue contre le cancer pour demander l'interdiction des additifs nitrités, illustrant son rôle d'acteur engagé dans le débat public. Cette mobilisation a contribué à l'adoption d'une loi en 2022 interdisant progressivement ces additifs.</p>
+
+                <h3>3. Historique du food tracking : des calories à la « morale alimentaire »</h3>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🍕📊💚</div>
+                        <div style="color: #FF6F00; font-size: 1.3rem; font-weight: 600;">Des calories à la morale alimentaire • Un scan, une note, un choix éclairé</div>
+                    </div>
+                </div>
+
+                <p>Avant Yuka, le suivi alimentaire reposait sur des applications centrées sur la comptabilisation calorique et la perte de poids. Ces outils, bien que populaires, étaient critiqués pour leur complexité et leur dimension culpabilisante. Ils exigeaient une saisie manuelle des repas et proposaient des tableaux de macros, ce qui les rendait peu accessibles au grand public.</p>
+
+                <p><strong>Yuka introduit une rupture :</strong> elle ne demande pas à l'utilisateur de renseigner ses repas, mais propose une évaluation instantanée des produits via un scan, transformant un geste banal en acte de consommation éclairée. Cette simplicité, couplée à une interface ludique et à des codes couleur (vert, orange, rouge), explique son succès fulgurant.</p>
+
+                <div class="highlight">
+                    <p><strong>Chiffres clés :</strong> En moins d'un an, l'application atteint un million d'utilisateurs ; elle en compte aujourd'hui plus de <strong>68 millions dans 12 pays</strong>.</p>
+                </div>
+
+                <h3>4. Objectif initial et évolution : de l'alimentaire aux cosmétiques</h3>
+                <p>Initialement centrée sur les produits alimentaires, Yuka élargit son périmètre aux cosmétiques dès 2018, répondant à une demande croissante des utilisateurs. Le principe reste identique : un scan, une note sur 100, et une explication des ingrédients jugés à risque (perturbateurs endocriniens, allergènes).</p>
+
+                <p>Aujourd'hui, Yuka se positionne comme un <strong>acteur global du bien-être</strong>, intégrant des fonctionnalités militantes (pétitions, « interpeller la marque ») et des contenus éducatifs (blog, livre, vidéos). Cette évolution traduit une ambition : passer d'un outil d'information à une plateforme d'activisme consommateur, capable d'influencer les pratiques industrielles et les politiques publiques.</p>
+            </div>
+        </div>
+
+        <!-- ORIGINE DES DONNÉES -->
+        <div id="donnees" class="tab-content">
+            <div class="content-card">
+                <h2>L'Origine des Données Yuka</h2>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">💾📈🔬</div>
+                        <div style="color: #1565C0; font-size: 1.3rem; font-weight: 600;">Open Data • Données industrielles • Algorithmes scientifiques</div>
+                    </div>
+                </div>
+
+                <p>Les applications de suivi alimentaire comme Yuka incarnent une nouvelle forme d'interface entre le consommateur et l'information nutritionnelle. Elles transforment des données brutes en scores synthétiques, influençant la perception de la santé et de la « bonne alimentation ». La question centrale est celle de la provenance des données et de la construction des indicateurs : d'où viennent ces informations et selon quelles méthodes sont-elles traduites en scores numériques ?</p>
+
+                <h3>1. Provenance hybride des données</h3>
+
+                <h4>A. L'ère des données ouvertes et collaboratives</h4>
+                <p>À ses débuts, Yuka s'appuyait largement sur <strong>Open Food Facts</strong>, une base de données collaborative où les consommateurs saisissaient eux-mêmes les informations nutritionnelles et les listes d'ingrédients. Cette démarche participative illustre le rôle croissant des citoyens comme producteurs de données dans l'écosystème numérique alimentaire.</p>
+
+                <div class="highlight">
+                    <p><strong>Limites du modèle collaboratif :</strong> Les erreurs de saisie, les informations manquantes ou les variations entre lots ou pays compromettent la reproductibilité scientifique des analyses. La transition vers une base privée par Yuka a permis de pallier ces problèmes tout en posant un problème de gouvernance et de transparence : la fermeture de la base empêche la vérification indépendante et concentre le contrôle de l'information entre les mains d'un acteur privé.</p>
+                </div>
+
+                <h4>B. L'intégration des données industrielles et vérification interne</h4>
+                <p>Pour assurer la fiabilité, Yuka a intégré des informations fournies directement par les industriels, notamment via la plateforme <strong>Alkemics</strong>. Les données sont également enrichies par des photographies et saisies des utilisateurs, mais celles-ci font l'objet d'une vérification par des équipes dédiées.</p>
+
+                <p>Cette hybridation illustre la complexité de la gouvernance des données alimentaires numériques, où l'ouverture initiale rencontre la nécessité de contrôle qualité.</p>
+
+                <h3>2. La construction des indicateurs : méthodologies scientifiques et choix normatifs</h3>
+
+                                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD0 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🏷️🧪⚠️</div>
+                        <div style="color: #C2185B; font-size: 1.3rem; font-weight: 600;">Étiquettes • Additifs • Labels bio • 60/30/10</div>
+                    </div>
+                </div>
+
+                <h4>A. La qualité nutritionnelle : le Nutri-Score comme référence scientifique (60%)</h4>
+                <p>La qualité nutritionnelle représente environ <strong>soixante pour cent du score Yuka</strong>. Les données utilisées proviennent des étiquettes produits (valeurs pour 100 g ou 100 ml) et incluent énergie, acides gras saturés, sucres, sel, fibres, protéines et quantité de fruits et légumes.</p>
+
+                <div class="score-badge score-excellent">60% du score</div>
+                <div class="score-badge score-good">Nutri-Score</div>
+
+                <p>Yuka applique l'algorithme <strong>Nutri-Score</strong>, développé par l'équipe du Dr Serge Hercberg et validé par l'ANSES ainsi que par la Food Standards Agency au Royaume-Uni. Cette méthode repose sur l'algorithme derrière le Nutri-Score (score dit "FSA" originel adapté par l'équipe de Serge Hercberg), qui additionne des points positifs (fibres, protéines, fruits/légumes, légumes secs) et soustrait des points négatifs (énergie, acides gras saturés, sucres, sodium).</p>
+
+                <div class="highlight">
+                    <p><strong>Limite importante :</strong> Le Nutri-Score est reconnu par des études épidémiologiques pour sa capacité à orienter les consommateurs vers des choix plus sains. Toutefois, il ne rend pas compte du degré d'ultra-transformation des aliments, laissant un angle mort sur les risques sanitaires liés aux aliments ultra-transformés. Nutri-Score mesure la composition nutritionnelle, pas le degré de transformation industrielle (NOVA).</p>
+                </div>
+
+                <h4>B. Les additifs alimentaires : principe de précaution et pondération normative (30%)</h4>
+                <p>Les additifs représentent environ <strong>trente pour cent du score</strong>. Yuka associe à chaque additif un niveau de risque (pastille verte/jaune/orange/rouge) en s'appuyant sur des revues et rapports d'expertise (EFSA, ANSES, JECFA, CIRC).</p>
+
+                <div class="score-badge score-poor">30% du score</div>
+                <div class="score-badge score-bad">Additifs</div>
+
+                <p>Les malus appliqués vont de <strong>-6 pour les additifs à faible risque à -30 pour ceux jugés nocifs</strong>, avec un plafond de 49/100 si un additif à haut risque est présent. Cette approche illustre l'application du principe de précaution : elle signale et pénalise des additifs parfois « suspectés » mais encore discutés scientifiquement.</p>
+
+                <div class="highlight">
+                    <p><strong>Incertitude méthodologique :</strong> La quantification de l'exposition réelle (concentration dans un produit, fréquence de consommation, cumul inter-produits) reste difficile à estimer uniquement à partir des étiquettes — Yuka indique toutefois prendre en compte les niveaux d'usage déclarés et réévalue périodiquement la catégorisation des additifs.</p>
+                </div>
+
+                <h4>C. La dimension biologique : un indicateur proxy de qualité environnementale et sanitaire (10%)</h4>
+                <p>La troisième composante, représentant environ <strong>dix pour cent du score</strong>, valorise les produits certifiés biologiques (labels AB ou Eurofeuille). Cette donnée, extraite des étiquettes et vérifiée par la base interne, ne reflète pas directement la présence de résidus chimiques, mais fonctionne comme un proxy de l'exposition aux pesticides et de la qualité agronomique.</p>
+
+                <div class="score-badge score-good">10% du score</div>
+                <div class="score-badge score-excellent">Label Bio</div>
+
+                <p>Si ce choix peut être justifié scientifiquement par la réduction de certains risques sanitaires, il reste partiellement arbitraire et normatif, traduisant une conception spécifique de la « bonne alimentation ». L'attribution d'un bonus fixe est normative et partiellement arbitraire ; si la réduction d'exposition aux pesticides est une justification plausible, l'absence d'un indicateur direct de résidus limite la validité sanitaire stricte de ce bonus.</p>
+
+                <h3>3. Limites, transparence et enjeux normatifs</h3>
+
+                                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">📉🔍🎯</div>
+                        <div style="color: #6A1B9A; font-size: 1.3rem; font-weight: 600;">Transparence • Vérification • Limites méthodologiques</div>
+                    </div>
+                </div>
+
+                <h4>A. Qualité et provenance des données d'étiquetage</h4>
+                <p>Les valeurs nutritionnelles et la liste d'ingrédients sont <strong>déclaratives</strong> : elles reposent sur ce que l'industriel inscrit sur l'emballage et sur les éventuelles saisies consommateur. Le risque d'erreur, de légères écarts analytiques et même de formulations différentes selon lots/pays demeure.</p>
+
+                <h4>B. Opacité algorithmique et choix normatifs</h4>
+                <p>Les pondérations (60/30/10) et certains seuils (-6/-15/-30 pour additifs, bonus bio = +10) sont des <strong>choix de conception</strong> qui traduisent une vision normative de la « bonne alimentation ». Ils ne sont pas neutres politiquement : changer les poids ou le barème modifierait massivement les classements.</p>
+
+                <div class="highlight">
+                    <p><strong>Question centrale :</strong> La fermeture de la base et la transformation d'un projet initialement open en système propriétaire augmentent le pouvoir de l'application sur ce qui devient une « vérité » normative pour l'utilisateur.</p>
+                </div>
+
+                <h4>C. Données absentes : pesticides, résidus, degré de transformation</h4>
+                <ul>
+                    <li>Les <strong>résidus de pesticides</strong> et taux d'additifs réels ne figurent pas sur l'étiquette ; leur inclusion demanderait des analyses en laboratoire massives (coûteuses).</li>
+                    <li>Le <strong>degré d'ultra-transformation (NOVA)</strong> n'est pas directement intégré au score principal, bien que la littérature montre des effets sanitaires indépendants de la seule composition nutritionnelle.</li>
+                </ul>
+
+                <h4>D. « Performativité » et effets sur les acteurs économiques</h4>
+                <p>Les systèmes de notation influencent la <strong>reformulation des produits</strong> (les industriels cherchent à "améliorer" les scores) et peuvent conduire à des stratégies d'optimisation de l'étiquette (reformulations qui substituent ingrédients sans améliorer la qualité réelle de l'alimentation). La responsabilité algorithmique et le risque d'effet pervers (marketing « Nutri-Score friendly » mais ultra-transformé) sont documentés.</p>
+
+                <p>L'ensemble des scores repose sur des données déclaratives, filtrées et validées, mais certaines dimensions restent absentes ou approximatives. Le choix des pondérations et des malus, ainsi que la fermeture de la base, donnent à Yuka un rôle de déterminant normatif de la santé alimentaire, capable de produire des effets performants sur les comportements des consommateurs et sur les stratégies des industriels.</p>
+            </div>
+        </div>
+
+        <!-- IMPACT DES SCORES -->
+        <div id="impact" class="tab-content">
+            <div class="content-card">
+                <h2>L'Impact des Scores Yuka</h2>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #FFF9C4 0%, #FFF59D 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🎨🔢💭</div>
+                        <div style="color: #F57F17; font-size: 1.3rem; font-weight: 600;">Scores • Couleurs • Conventions • Normalisation sociale</div>
+                    </div>
+                </div>
+
+                <h3>I. La notation Yuka : un dispositif de quantification qui construit sa propre réalité</h3>
+
+                <h4>1. Un score qui semble "décrire" les produits mais qui repose sur des conventions</h4>
+                <p>Derrière l'apparente simplicité du score de Yuka se trouve un ensemble de choix méthodologiques qui ne décrivent pas la réalité nutritionnelle : ils la définissent. Dans la perspective de Desrosières (1993), quantifier revient toujours à <strong>convenir avant de mesurer</strong>.</p>
+
+                <p>Yuka détermine donc, de manière conventionnelle :</p>
+                <ul>
+                    <li>Ce qui doit être pris en compte (valeurs nutritionnelles, additifs, présence d'un label bio)</li>
+                    <li>Comment hiérarchiser ces dimensions (la pondération 60/30/10)</li>
+                    <li>Où placer les seuils qui séparent "bon", "médiocre" ou mauvais</li>
+                </ul>
+
+                <div class="highlight">
+                    <p><strong>Point crucial :</strong> Ces paramètres ne sont pas des données naturelles mais des choix normatifs incorporés dans un score. Une autre sélection d'indicateurs, une autre pondération ou d'autres seuils produisent nécessairement une autre réalité chiffrée. Ce ne sont donc pas les produits eux-mêmes qui portent en eux une note "objective", mais la grille de Yuka qui fabrique cette échelle de qualité.</p>
+                </div>
+
+                <h4>2. Des catégories qui font exister le "bon" et le "mauvais"</h4>
+                <p>Une fois les conventions intégrées dans le score, elles se transforment en catégories qui s'imposent comme des évidences. Le dispositif ne se contente plus de classer les produits : il fait exister les distinctions qui n'étaient pas formulées de cette manière auparavant.</p>
+
+                <p>Un yaourt n'était pas "56/100" ni "médiocre" avant que ces étiquettes ne soient définies et diffusées par l'application. Cette dynamique apparaît clairement dans nos entretiens. Pour l'étudiant interrogé lors du deuxième entretien, un additif rouge devient automatiquement "nocif", et un seul ingrédient peut "faire chuter tout le produit".</p>
+
+                <div class="highlight">
+                    <p>Le classement produit donc des <strong>repères cognitifs</strong> qui orientent les jugements : la couleur, la note et le qualificatif fonctionnent ensemble comme un système de perception. Les conventions chiffrées se transforment en normes sociales, au point d'être intégrées dans les pratiques quotidiennes de consommation.</p>
+                </div>
+
+                <h4>3. La neutralité apparente du score</h4>
+                <p>Si ces catégories s'imposent si facilement, c'est aussi parce que la forme chiffrée leur confère une <strong>apparente neutralité</strong>. Le score sur 100, associé à un code couleur simple, fonctionne comme une évidence visuelle qui dissimule son origine conventionnelle. Le chiffre apparaît comme une mesure pure, alors qu'il repose sur des choix normatifs et des arbitrages méthodologiques.</p>
+
+                <p>Cette illusion de neutralité est perceptible dans l'entretien : l'étudiant interrogé dans le premier entretien indiquait ne pas se poser la question des critères et faire confiance au résultat affiché. Le score fonctionne alors comme un verdict objectif, au point de court-circuiter les étiquettes officielles ou les informations nutritionnelles plus détaillées.</p>
+
+                <div class="highlight">
+                    <p><strong>La force du dispositif</strong> réside précisément dans cette capacité à naturaliser un jugement. Présenté sous forme numérique, ce jugement semble découler d'une vérité simple, alors qu'il est l'expression d'un choix collectif stabilisé par la technologie. Yuka apparaît ainsi comme un acteur de normalisation, capable de transformer un calcul en repère social légitime.</p>
+                </div>
+
+                <h3>II. Une légitimité alternative : pourquoi une quantification privée devient crédible et mobilisatrice</h3>
+
+                                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #E0F2F1 0%, #B2DFDB 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">👤🛍️✅</div>
+                        <div style="color: #00695C; font-size: 1.3rem; font-weight: 600;">Confiance • Indépendance • Légitimité citoyenne</div>
+                    </div>
+                </div>
+
+                <h4>1. La confiance dans une alternative citoyenne et la crédibilité du chiffre</h4>
+                <p>Le premier ressort de cette légitimité tient à la manière dont Yuka se situe symboliquement dans le paysage alimentaire. L'application apparaît comme un acteur "extérieur", un petit dispositif citoyen opposé aux grandes entreprises agroalimentaires et aux autorités publiques. Cette position périphérique lui confère une <strong>présomption d'indépendance</strong>.</p>
+
+                <p>Dans ce contexte, la forme même du score joue un rôle décisif. Les chiffres sont investis socialement d'un pouvoir de neutralité : ils semblent dire le vrai, sans intention, sans idéologie. Le score numérique agit alors comme un "raccourci d'impartialité", même lorsque la chaîne de calcul reste inaccessible aux utilisateurs.</p>
+
+                <div class="highlight">
+                    <p>Yuka construit une <strong>rhétorique de transparence</strong> : elle affirme "montrer ce que l'industrie cache", révélant les additifs, les sucres, les graisses. Cette promesse suffit souvent à créer une illusion de lisibilité du monde alimentaire. Le deuxième entretien l'illustre parfaitement : l'étudiant déclare ne pas comprendre l'algorithme, mais affirme pouvoir percevoir réellement ce que contiennent les aliments.</p>
+                </div>
+
+                <p>C'est moins le fonctionnement du score qui inspire la confiance que sa mise en scène comme un outil au service du consommateur contre les grands acteurs. L'application bénéficie ainsi d'une <strong>crédibilité paradoxale</strong> : moins transparente scientifiquement que le Nutri-Score, mais perçue comme plus sincère, car extérieure aux institutions et portée par l'autorité sociale du chiffre.</p>
+
+                <h4>2. Appropriation des catégories, changements de pratiques et effets émotionnels</h4>
+                <p>La confiance accordée au dispositif se traduit par une <strong>appropriation concrète</strong> des catégories construites par Yuka. Les conventions chiffrées ne se contentent pas de décrire le réel : elles contribuent à le fabriquer en définissant ce qui est "bon" ou "mauvais".</p>
+
+                <p>Le deuxième entretien réalisé illustre ce processus : l'étudiant explique qu'il évite certains additifs ou produits sucrés identifiés comme problématiques, même lorsqu'il n'utilise plus l'application. Les catégories Yuka deviennent ainsi des <strong>repères cognitifs intégrés</strong>, guidant les choix alimentaires et cosmétiques au quotidien.</p>
+
+                <div class="highlight">
+                    <p><strong>Effets émotionnels notables :</strong> Le dispositif peut générer une vigilance excessive, parfois de l'anxiété ou un contrôle compulsif de la consommation. L'étudiant rapporte qu'il en venait à scanner des produits simples du quotidien, tels que des œufs, par crainte de consommer des ingrédients jugés nocifs. Cette tension illustre le double effet du dispositif : il procure autonomisation et connaissance pratique tout en induisant un stress lié aux conventions normatives intégrées dans le score.</p>
+                </div>
+
+                <p>Par ailleurs, l'usage de Yuka révèle une dimension <strong>mobilisatrice, quasi politique</strong>, du consommateur. Scanner et interpréter les scores devient un acte critique vis-à-vis de l'industrie agroalimentaire, s'inscrivant dans la logique de consommation citoyenne et d'engagement indirect.</p>
+
+                <p>La quantification ne se limite pas à informer : elle <strong>façonne les comportements, les perceptions et les émotions</strong>, transformant les utilisateurs en acteurs autonomes et critiques dans l'espace alimentaire.</p>
+            </div>
+        </div>
+
+        <!-- ENTRETIENS -->
+        <div id="entretiens" class="tab-content">
+            <div class="content-card">
+                <h2>Méthodologie des Entretiens</h2>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #EFEBE9 0%, #D7CCC8 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🎙️📝🗣️</div>
+                        <div style="color: #4E342E; font-size: 1.3rem; font-weight: 600;">Témoignages • Expériences • Pratiques réelles</div>
+                    </div>
+                </div>
+
+                <h3>Objectifs</h3>
+                <p>L'objectif principal de l'enquête est de comprendre la manière dont les utilisateurs perçoivent, utilisent et évaluent l'application Yuka, en adoptant un regard réflexif sur la "Vie sociale des données" : comment les évaluations automatisées des produits/aliments influencent les pratiques de consommation ou encore les attentes des usagers.</p>
+
+                <p>De plus, il sera intéressant de se pencher sur les impacts des différentes manières d'évaluer ces produits/aliments, soient les notes, les codes couleurs ou/et les explications d'ingrédients.</p>
+
+                <div class="highlight">
+                    <p><strong>Méthodologie mixte :</strong> Un questionnaire en ligne (outil quantitatif - Google Forms) pour récolter des tendances, des profils d'usagers et des données structurées ; ainsi que trois entretiens dirigés (méthode qualitative) pour produire des descriptions d'expérience plus approfondies. Le mélange de ces approches permet la triangulation : confronter tendances observées (quantitatif) et explications/nuances (qualitatif).</p>
+                </div>
+
+                <h3>Conception</h3>
+                <p>La première étape de notre démarche a consisté à concevoir un questionnaire numérique via Google Forms. Ce choix répondait à plusieurs impératifs : faciliter la diffusion, permettre une collecte structurée et automatisée des réponses, et garantir l'anonymat des répondants.</p>
+
+                <p>Lors de cours antérieurs portant sur les méthodes quantitatives, certains principes ont été retenus afin d'être appliqués à la création de sondages et de questionnaires. Entre autres, il a été important de miser sur la <strong>clarté, la neutralité et la diversité des types de questions</strong>.</p>
+
+                <p>Afin de compléter ces données quantitatives, nous avons conduit des entretiens dirigés d'environ trente minutes, fondés sur un guide structuré mais suffisamment souple pour permettre des digressions. Les entretiens comportent une introduction standardisée rappelant le cadre académique, la confidentialité des propos, la durée et demandant l'autorisation d'enregistrer.</p>
+
+                <h3>Limites</h3>
+                <p>Au niveau réflexif, il est important de mentionner notre propre positionnement : en tant qu'étudiants, familiers des enjeux sociotechniques, nous portons un regard informé sur les algorithmes de notation et leur rôle dans la production sociale des données. Cette position peut orienter nos hypothèses initiales et notre attention aux biais, ce qui nous invite à expliciter nos choix méthodologiques et à reconnaître les limites de l'enquête : <strong>échantillon non représentatif, recours à l'auto-déclaration, prédominance des individus connectés, nombre limité d'entretiens</strong>.</p>
+            </div>
+
+            <div class="content-card">
+                <h2>Entretien n°1</h2>
+                <p><strong>Date :</strong> 21 novembre 2025 | <strong>Durée :</strong> 17 minutes | <strong>Mode :</strong> Visioconférence<br>
+                <strong>Profil :</strong> Homme, 22 ans, Étudiant en Master au Québec</p>
+
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1434626881859-194d67b2b86f?w=800&h=400&fit=crop" alt="Étudiant utilisant son smartphone">
+                </div>
+
+                <div class="interview-card">
+                    <div style="background: linear-gradient(135deg, #E8EAF6 0%, #C5CAE9 100%); padding: 2rem; border-radius: 10px; margin-bottom: 1rem; text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎓📍</div>
+                        <div style="color: #3F51B5; font-size: 1.1rem; font-weight: 600;">Étudiant québécois • Utilisateur depuis 2018</div>
+                    </div>
+                    <p class="interview-question">Comment avez-vous découvert Yuka ?</p>
+                    <p class="interview-answer">J'ai découvert YUKA sur internet, à travers la plateforme Reddit, et j'ai suivi le développement de l'entreprise dès ses débuts.</p>
+
+                    <p class="interview-question">Depuis combien de temps utilisez-vous Yuka et à quelle fréquence ?</p>
+                    <p class="interview-answer">Dès qu'elle a été disponible sur l'app store, donc 2018 - pour faire l'analyse d'un nouveau produit sur les étalages de marché. C'est beaucoup plus facile à comprendre que juste en lisant les ingrédients sur le packaging, surtout les ingrédients chimiques, pour simplifier sa lecture.</p>
+
+                    <p class="interview-question">Quand utilisez-vous le plus souvent l'application ?</p>
+                    <p class="interview-answer">Dans les magasins quand je l'ai dans les mains, au supermarché/à la pharmacie/quand je reçois des produits en cadeau.</p>
+
+                    <p class="interview-question">Qu'aimez-vous le plus dans Yuka ?</p>
+                    <p class="interview-answer">Il y a une très grande facilité d'utilisation, juste scanner le code, pas d'étapes difficiles, very straight forward. Pas trop de boutons/clair net et précis. Lisible par n'importe qui. Traduit les termes qui ne sont pas accessibles.</p>
+
+                    <p class="interview-question">Que pensez-vous de la manière dont Yuka présente les informations ?</p>
+                    <p class="interview-answer">J'aime les descriptions des ingrédients, mais je ne me fie pas nécessairement à la notation, car les allergies (qui ne me concernent pas dans la plupart des cas) affectent cette notation. L'indication de couleur est plus ou moins importante. Je suis plus QUALITATIF que quantitatif.</p>
+
+                    <p class="interview-question">Savez-vous comment Yuka note les aliments ?</p>
+                    <p class="interview-answer">Je ne connais pas exactement la méthode, mais je suppose que Yuka doit se baser sur différents critères pour évaluer les aliments. Peut-être la valeur nutritionnelle, comme les vitamines ou les sucres, la présence d'additifs, et peut-être des aspects liés à la production comme le bio ou le local. Ensuite, ils doivent combiner ces informations pour donner une note globale.</p>
+
+                    <p class="interview-question">L'utilisation de Yuka a-t-elle changé votre façon de consommer certains produits ?</p>
+                    <p class="interview-answer">Oui, j'ai déjà arrêté d'acheter certains produits et j'ai par ailleurs informé mes amis pour les aider à faire des bons choix d'achats.</p>
+
+                    <p class="interview-question">Quelles améliorations ou évolutions souhaiteriez-vous voir apportées à Yuka ?</p>
+                    <p class="interview-answer">Rien à améliorer, si ce n'est inclure plus de produits/élargir la liste de produits à pouvoir scanner. Le système de notation n'a pas tant d'importance. Ils vont donner une mauvaise notation pour des détails non importants pour certains utilisateurs.</p>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h2>Entretien n°2</h2>
+                <p><strong>Date :</strong> 23 novembre 2025 | <strong>Durée :</strong> 25 minutes | <strong>Mode :</strong> En présentiel<br>
+                <strong>Profil :</strong> Homme, 21 ans, Étudiant en Master à Paris</p>
+
+                <div class="interview-card">
+                    <div style="background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%); padding: 2rem; border-radius: 10px; margin-bottom: 1rem; text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎓🗼</div>
+                        <div style="color: #D32F2F; font-size: 1.1rem; font-weight: 600;">Étudiant parisien • 2019-2022 • Utilisateur critique</div>
+                    </div>
+                    <p class="interview-question">Comment avez-vous découvert Yuka ?</p>
+                    <p class="interview-answer">Moi j'ai découvert Yuka via TikTok, c'était en 2019, juste avant le confinement. J'ai beaucoup utilisé en 2020-2021, puis j'ai arrêté en 2022.</p>
+
+                    <p class="interview-question">Pourquoi avez-vous arrêté d'utiliser l'application ?</p>
+                    <p class="interview-answer">En fait ça peut instaurer un rapport un peu compliqué avec la consommation, parce qu'avec ces catégorisations, notamment pour le cosmétique, les designs rouges et oranges... Ça peut être un seul ingrédient qui donne une mauvaise image à l'aliment et au final on vient juste psychoter du score donné sur l'appli et non pas la volonté de consommer le produit ou pas quoi.</p>
+
+                    <p class="interview-question">Qu'est-ce qui vous a poussé à utiliser Yuka ?</p>
+                    <p class="interview-answer">C'est la volonté de mieux consommer. Les aliments ou même des produits cosmétiques de meilleure qualité. C'était aussi parce que ça avait l'air assez ludique - on prend une photo, on a un score, on a le détail. C'est beaucoup plus accessible que de lire la liste d'ingrédients.</p>
+
+                    <p class="interview-question">Pendant l'utilisation, qu'avez-vous le plus apprécié ?</p>
+                    <p class="interview-answer">L'interface elle est vachement simple d'accès, notamment pratique quand on fait nos courses. C'est juste scanner un code barre et avoir les éléments importants, les éléments un peu nocifs ou pas très de bonne qualité dans les produits apparaissent en premier. Il y a un score sur 100, il y a une couleur associée, donc oui c'est quand même assez simple d'accès.</p>
+
+                    <p class="interview-question">Qu'avez-vous appris à travers l'utilisation de Yuka ?</p>
+                    <p class="interview-answer">Je l'utilisais beaucoup pour les produits cosmétiques, du coup j'ai identifié les produits qui revenaient et les produits cancérigènes, genre qui sont mauvais pour la peau. Ça te permet de te questionner sur pourquoi cet ingrédient pose problème et où est-ce qu'on peut le retrouver dans d'autres aliments.</p>
+
+                    <p class="interview-question">Est-ce que ce sont des réflexes que vous avez encore aujourd'hui ?</p>
+                    <p class="interview-answer">Maintenant oui, je sais quels produits auraient plus tendance à avoir par exemple des composantes cancérigènes ou un truc comme ça. Et du coup oui j'ai retenu des choses, même si j'utilise plus l'appli, c'est des réflexes que j'ai de regarder les composants. Ces éléments, je sais où regarder.</p>
+
+                    <p class="interview-question">Est-ce que vous aviez confiance dans la notation de Yuka ?</p>
+                    <p class="interview-answer">Plus j'avançais, moins... enfin c'est pas moins j'avais confiance, mais plus j'ai su être, faire preuve de discernement quoi. Parce que si tu t'es renseigné en dehors de ce que te présente Yuka... Par exemple, j'ai vu des vidéos de dermatologues qui expliquaient que certains produits sont obligés d'avoir des conservateurs, sinon ils expirent en deux jours, et Yuka justement les mettait en score 10/100 ou 20/100 juste parce qu'il y avait de la présence de conservateur qui n'est pas forcément prouvée comme étant nocive pour la santé.</p>
+
+                    <p class="interview-question">Savez-vous comment Yuka note ses aliments ?</p>
+                    <p class="interview-answer">Non pas du tout. Enfin si je pense... je ne me souviens plus précisément parce que ça remonte à trois ans, mais c'est la présence d'huile ou les trucs comme ça, les matières grasses, les sucres ajoutés. Pour les aliments, pareil, dès qu'il y a des sucres ajoutés, c'est direct rouge. Donc en fait t'as juste l'impression que tu manges n'importe comment alors que c'est un aliment que tu peux consommer.</p>
+
+                    <p class="interview-question">Est-ce que l'utilisation de Yuka a changé votre façon de consommer ?</p>
+                    <p class="interview-answer">Oui, de malade. Quand j'utilisais Yuka je me suis rendu compte que le petit-déjeuner, il y avait rien qui allait. C'était que du sucre. Évidemment tu remets en question ta manière de consommer donc oui. Je dirais que ça a quand même influencé partiellement mes habitudes alimentaires.</p>
+
+                    <p class="interview-question">Avez-vous arrêté d'utiliser certains produits ?</p>
+                    <p class="interview-answer">Oui, moi je suis fan de gâteaux au chocolat et j'ai arrêté tout à cause de la brioche au chocolat. C'est vraiment beaucoup trop mauvais, et j'en mangeais tous les matins. Le fait que la notation était assez sévère, ça a quand même radicalement changé ma façon de consommer les produits.</p>
+
+                    <p class="interview-question">Quel a été votre ressenti par rapport à ça ?</p>
+                    <p class="interview-answer">Pas top. Par rapport aux aliments en particulier, mais d'un autre côté justement, c'est quand même... ça reste un plaisir de manger et pas une privation. Et justement je trouve que ça peut vite amener à l'activation de troubles du comportement alimentaire. Ça arrivait au stade où je suis en cours et j'allais même checker des boîtes d'œufs, c'est un peu ridicule quoi.</p>
+
+                    <p class="interview-question">Pensez-vous que la notation de Yuka était basée sur une recherche scientifique rigoureuse et précise ?</p>
+                    <p class="interview-answer">C'est compliqué, on ne sait jamais ce qui sera derrière l'algorithme d'une appli. Ça se trouve ça paraît scientifique, parce que t'as des 73%, t'as des... si tu tombes sur 61 tu te dis bon c'est pas un chiffre impair, c'est précis et c'est pas une estimation par tranche. C'est hyper précis donc t'imagines qu'il y a une réflexion scientifique derrière et une analyse des données qui est exacte qui est réfléchie, mais d'un autre côté vu que la notation est sévère, je me demande si l'algorithme est vraiment fiable.</p>
+
+                    <p class="interview-question">Quelles sont vos suggestions pour améliorer l'expérience de Yuka ?</p>
+                    <p class="interview-answer">Une nouvelle fonctionnalité dont un indicateur qui permettrait de savoir à quelle fréquence recommander la consommation d'un produit. Et puis même avoir plus de transparence sur le calcul, parce qu'en fait on sait pas si c'est parce qu'il y a plein d'autres aliments qui sont bons du coup ça contrebalance le mauvais. Ou justement parce qu'il y a un mauvais c'est forcément mauvais d'une manière générale.</p>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h2>Entretien n°3</h2>
+                <p><strong>Date :</strong> 24 novembre 2025 | <strong>Durée :</strong> 15 minutes | <strong>Mode :</strong> En présentiel<br>
+                <strong>Profil :</strong> Homme, 22 ans, Étudiant en Master à Paris</p>
+
+                <div class="interview-card">
+                    <div style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); padding: 2rem; border-radius: 10px; margin-bottom: 1rem; text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎓🏛️</div>
+                        <div style="color: #388E3C; font-size: 1.1rem; font-weight: 600;">Étudiant parisien • 17-20 ans • Transition vers petits commerçants</div>
+                    </div>
+                    <p class="interview-question">Est-ce que tu peux nous parler de comment tu as découvert Yuka ?</p>
+                    <p class="interview-answer">Les médias de manière générale... On était beaucoup à avoir téléchargé l'application à ce moment-là.</p>
+
+                    <p class="interview-question">Pendant combien de temps et à quelle fréquence as-tu utilisé Yuka ?</p>
+                    <p class="interview-answer">Je l'ai utilisée, je pense, pendant deux ou trois ans, de mes 17 à 20 ans. C'est quand j'ai commencé à être jeune adulte et autonome. Quand je faisais mes courses, c'était environ une fois par semaine. Je l'utilisais à chaque fois. Puis après un moment, ça s'est développé côté cosmétique et j'ai un peu utilisé pour les baumes à lèvres, la crème hydratante, etc.</p>
+
+                    <p class="interview-question">Quelles sont les raisons qui t'ont poussé à télécharger Yuka ?</p>
+                    <p class="interview-answer">La plateforme proposait un visuel intelligible des compositions des produits. On n'avait pas besoin de se pencher sur la liste d'ingrédients ni de comprendre chaque composante, ni de chercher les labels — parce qu'il y en a plein et ils veulent tout et rien dire. Yuka te donnait juste un code couleur et une note, donc c'était très simple. Et puis je suis sensible à la provenance de mes aliments, à ce que je consomme, à ce qui touche ou rentre dans mon corps.</p>
+
+                    <p class="interview-question">Tu as l'impression d'avoir atteint ces objectifs ?</p>
+                    <p class="interview-answer">Oui, parce qu'à un moment j'ai arrêté de scanner : j'avais déjà passé en revue les produits sur lesquels j'avais besoin d'information. Donc d'une certaine manière, arrêter d'utiliser Yuka, c'est aussi un signe que l'application a atteint son objectif.</p>
+
+                    <p class="interview-question">Est-ce que tu savais comment c'était évalué ?</p>
+                    <p class="interview-answer">Je savais que parfois la note était un peu absurde. Par exemple, quand je scannais une bouteille d'huile d'olive, ça me disait que c'était trop gras... alors que c'est normal pour de l'huile. Donc je faisais pas 100% confiance à la note : j'avais un peu de recul. Mais pour comparer deux aliments comparables — par exemple deux paquets de lardons — là Yuka m'aidait vraiment. C'était plus un outil comparatif.</p>
+
+                    <p class="interview-question">En France il y a aussi le Nutri-Score. Quelle est la valeur ajoutée de Yuka selon toi ?</p>
+                    <p class="interview-answer">Le Nutri-Score se concentre sur l'aspect nutritionnel. Yuka est plus global : ça inclut aussi la qualité du produit, les conservateurs, les additifs, peut-être même si c'est bio. Donc je trouvais ça plus complet.</p>
+
+                    <p class="interview-question">Est-ce que Yuka a changé tes pratiques ?</p>
+                    <p class="interview-answer">Pas un changement radical, mais des micro-habitudes : je choisis des produits dont je sais que la qualité est meilleure. Mais je n'ai pas arrêté d'aller au Carrefour, par exemple.</p>
+
+                    <p class="interview-question">Quelles sont les raisons qui t'ont découragé à continuer ?</p>
+                    <p class="interview-answer">Le temps. Avant, je découvrais l'autonomie, je voulais trop bien faire mes courses. Maintenant je veux y passer le moins de temps possible, donc je ne vais pas m'amuser à scanner les produits. Et aussi j'ai changé où j'achète : je vais plus chez les petits commerçants, chez le primeur, le fromager... J'achète moins de produits transformés et beaucoup de choses que je ne peux pas scanner. Au-delà de ça, j'ai arrêté d'utiliser Yuka parce que j'avais déjà les informations en tête sur les aliments que je consommais.</p>
+
+                    <p class="interview-question">Est-ce qu'il y a des éléments de l'interface qui t'ont donné confiance dans l'application ?</p>
+                    <p class="interview-answer">Le fait que ce soit bien détaillé : ce n'était pas juste une note. Si tu voulais comprendre, tout était expliqué. Il y avait un vrai effort de vulgarisation. Et puis il y avait un effet de mode : on parlait de Yuka partout, elle avait bonne presse, donc ça poussait à faire confiance. Depuis, il n'y a pas eu de scandale majeur donc je fais toujours confiance je pense.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- À PROPOS DE NOUS -->
+        <div id="apropos" class="tab-content">
+            <div class="content-card">
+                <h2>À propos de nous</h2>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #E8EAF6 0%, #C5CAE9 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🎓👥📊</div>
+                        <div style="color: #3F51B5; font-size: 1.3rem; font-weight: 600;">Sciences Po Paris • La Vie Sociale des Données</div>
+                    </div>
+                </div>
+
+                <h3>L'équipe</h3>
+                <p>Cette enquête collective a été réalisée dans le cadre de notre cours <strong>La Vie Sociale des Données</strong>, enseigné à Sciences Po Paris. Elle vise à analyser le dispositif de quantification de l'application Yuka, ainsi que l'origine et l'impact de ses scores.</p>
+
+                <div class="feature-grid" style="margin-top: 2rem;">
+                    <div class="feature-box" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h3 style="color: #FF6F00; margin-bottom: 0.5rem;">Selma Lettmann</h3>
+                    </div>
+                    <div class="feature-box" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h3 style="color: #E53935; margin-bottom: 0.5rem;">Selma Ababsam</h3>
+                    </div>
+                    <div class="feature-box" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h3 style="color: #4CAF50; margin-bottom: 0.5rem;">Nicolas Mayen</h3>
+                    </div>
+                    <div class="feature-box" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h3 style="color: #FF6F00; margin-bottom: 0.5rem;">Alice Nguyen</h3>
+                    </div>
+                    <div class="feature-box" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h3 style="color: #E53935; margin-bottom: 0.5rem;">Félix Tétreault</h3>
+                    </div>
+                    <div class="feature-box" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h3 style="color: #4CAF50; margin-bottom: 0.5rem;">Astrid Van Dongen-Rhodus</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BIBLIOGRAPHIE -->
+        <div id="biblio" class="tab-content">
+            <div class="content-card">
+                <h2>Bibliographie</h2>
+                
+                <div class="image-container">
+                    <div style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); padding: 3rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">📚📖🔬</div>
+                        <div style="color: #E65100; font-size: 1.3rem; font-weight: 600;">Sources scientifiques • Articles de presse • Rapports officiels</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; line-height: 2;">
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        Commissariat Général au Développement Durable. (2023, November 11). <em>Enquête ADEME: Les Français sur le chemin d'une consommation plus durable?</em> Agence de l'environnement et de la maîtrise de l'énergie (ADEME). <a href="https://www.notre-environnement.gouv.fr/actualites/breves/article/enquete-ademe-les-francais-sur-le-chemin-d-une-consommation-plus-durable" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        De Longvilliers, C. (2025, June 17). <em>Interview avec Julie Chapon, (EDHEC Master 2011), cofondatrice de Yuka, et EDHEC de l'année 2025.</em> EDHEC Alumni. <a href="https://alumni.edhec.edu/fr/article/interview-avec-julie-chapon-edhec-master-2011-cofondatrice-de-yuka-et-edhec-de-l-annee-2025/17/06/2025/24173" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        Desrosières, A. (1993). <em>La politique des grands nombres : Histoire de la raison statistique.</em> Paris : La Découverte.
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        Goudou, G. (2023, January 20). <em>Julie Chapon : Le parcours de la fondatrice de Yuka.</em> Business Cool. <a href="https://business-cool.com/entreprendre/entrepreneurs-inspirants/julie-chapon-yuka/" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        Guermantes, V. D. (2025, June 5). <em>L'effet Yuka que les industriels n'avaient pas vu venir.</em> L'Essentiel de l'Éco. <a href="https://lessentieldeleco.fr/2352-leffet-yuka-que-les-industriels-navaient-pas-vu-venir/" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        <em>Julie Chapon, Co-fondatrice de Yuka : De la disruption dans l'alimentation à la création d'un empire du scan.</em> (2023, December 28). Blog Le Wagon. <a href="https://blog.lewagon.com/fr/career/julie-chapon-yuka/" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        L. G. (2024, November 19). <em>Additifs controversés : comment Yuka veut mettre la pression sur les marques.</em> Le Dauphiné Libéré. <a href="https://www.ledauphine.com/economie/2024/11/19/additifs-controverses-comment-yuka-veut-mettre-la-pression-sur-les-marques" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        Polack, A. (2024, December 12). <em>Yuka : La transparence au bout du clic.</em> Sirha Food. <a href="https://www.sirhafood.com/fr/yuka-la-transparence-au-bout-du-clic" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+
+                    <p style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                        Richet, J. L., Parguel, B., Cornudet, C., Berger-Remy, F., & Laporte, M. E. (2025, October 28). <em>Le succès des applis de scans alimentaires comme Yuka à l'ère de la défiance.</em> The Conversation. <a href="https://theconversation.com/le-succes-des-applis-de-scans-alimentaires-comme-yuka-a-lere-de-la-defiance-267489" target="_blank" style="color: #FF6F00; text-decoration: none; border-bottom: 1px solid #FF6F00;">Lien</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const btns = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
